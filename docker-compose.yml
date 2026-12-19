@@ -1,0 +1,15 @@
+services:
+  imdb-analytics:
+    build: .
+    container_name: imdb-box-office-intelligence
+    volumes:
+      - ./data:/app/data
+      - ./outputs:/app/outputs
+    command: >
+      sh -c "python -m src.etl && python -m src.analytics && python -m src.model"
+
+  tests:
+    build: .
+    container_name: imdb-box-office-tests
+    command: >
+      sh -c "ruff check src tests && pytest -v"
