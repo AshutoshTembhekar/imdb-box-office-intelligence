@@ -14,6 +14,13 @@ An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a valid
 
 > 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/). Toggle genres between *median gross* and *Bayesian rating*, compare top directors, read the model KPIs, and switch between **light and dark mode**. The dashboard is a single file, [`docs/index.html`](docs/index.html), so you can also open it locally in any browser.
 
+> [!TIP]
+> **See the dashboard in both themes.** Click a screenshot to open the live version.
+>
+> | 🌙 Dark mode | ☀️ Light mode |
+> |:---:|:---:|
+> | [<img src="docs/dashboard-dark.png" alt="Dashboard in dark mode" width="420">](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/) | [<img src="docs/dashboard-light.png" alt="Dashboard in light mode" width="420">](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/) |
+
 **Explore this README** (click to expand):
 
 <details>
@@ -268,12 +275,6 @@ python -m src.dashboard      # writes docs/index.html
 ```
 
 The theme follows the visitor's system setting on first load, then remembers their choice with the **☀️ Light / 🌙 Dark** toggle. Charts, axes and KPI text switch with it.
-
-<!-- Add screenshots once saved to docs/ (uncomment):
-| Dark mode | Light mode |
-|---|---|
-| ![Dark](docs/dashboard-dark.png) | ![Light](docs/dashboard-light.png) |
--->
 
 > **Live demo:** [ashutoshtembhekar.github.io/imdb-box-office-intelligence](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/)
 >
