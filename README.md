@@ -1,4 +1,5 @@
 # 🎬 IMDb Box-Office Intelligence
+> **About:** Reproducible ETL, Bayesian rating analytics, TF-IDF NLP, and 5-fold stratified CV box-office baseline on the IMDb Top 1000 dataset, containerized with Docker/Compose and checked by Ruff + Pytest CI.
 
 An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a validated ETL pipeline, statistical analysis, a box-office tier classifier, and a containerised, tested workflow.
 
