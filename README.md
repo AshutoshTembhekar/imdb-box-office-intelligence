@@ -1,6 +1,65 @@
 # 🎬 IMDb Box-Office Intelligence
 
-An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a validated ETL pipeline, statistical analysis, a box-office tier classifier, and a containerised, tested workflow.
+[![Live Dashboard](https://img.shields.io/badge/📈_Live_Interactive_Dashboard-open-38bdf8?style=for-the-badge)](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/)
+
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-ready-2496ED?logo=docker&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-pytest-0A9EDC?logo=pytest&logoColor=white)
+![Lint](https://img.shields.io/badge/lint-ruff-D7FF64)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
+## 👋 About
+
+An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a validated ETL pipeline, statistical analysis, a box-office tier classifier, an **interactive dashboard**, and a containerised, tested workflow.
+
+> 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/). Toggle genres between *median gross* and *Bayesian rating*, compare top directors, and read the model KPIs. The dashboard is a single file, [`docs/index.html`](docs/index.html), so you can also open it locally in any browser.
+
+**Explore this README** (click to expand):
+
+<details>
+<summary><b>🔎 What's inside the dashboard?</b></summary>
+
+```mermaid
+flowchart LR
+    D[📈 Interactive Dashboard] --> K[4 KPI cards<br/>titles · ROC-AUC · threshold · class rate]
+    D --> G[Genre chart<br/>toggle gross ↔ Bayesian]
+    D --> R[Top directors chart]
+    D --> T[Genre ROI table]
+```
+
+Built by [`src/dashboard.py`](src/dashboard.py) with Chart.js. No server or build step needed.
+
+</details>
+
+<details>
+<summary><b>🎯 Key results at a glance</b></summary>
+
+| | |
+|---|---|
+| Titles analysed | 1,000 (831 with reported gross) |
+| Top genre by median gross | Animation (~$75.1M) |
+| Top-rated director (min 5 films) | Christopher Nolan |
+| Ratings across decades | Significant shift (Kruskal-Wallis, p ≈ 1.7e-5) |
+| Box-office tier model | 5-fold CV ROC-AUC **0.771** |
+
+</details>
+
+<details>
+<summary><b>🚀 Quick start</b></summary>
+
+```bash
+docker compose run --rm imdb-analytics     # run the pipeline
+python -m src.dashboard                    # build docs/index.html
+```
+
+</details>
+
+<details>
+<summary><b>🧭 Jump to a section</b></summary>
+
+[Pipeline](#-pipeline-overview) · [ETL](#-etl-srcetlpy) · [Analytics](#-analytics-srcanalyticspy) · [Model](#-model-srcmodelpy) · [Dashboard](#-interactive-dashboard-srcdashboardpy) · [Run it](#-run-it) · [Tests](#-tests) · [Limitations](#️-limitations)
+
+</details>
 
 ```mermaid
 mindmap
@@ -206,6 +265,8 @@ flowchart TD
 python -m src.dashboard      # writes docs/index.html
 ```
 
+> **Live demo:** [ashutoshtembhekar.github.io/imdb-box-office-intelligence](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/)
+>
 > The dashboard reads `outputs/`, so run the pipeline first. If `model_metrics.json` is missing, the KPI cards show `N/A`.
 
 ---
