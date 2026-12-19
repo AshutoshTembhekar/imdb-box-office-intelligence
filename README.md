@@ -12,7 +12,7 @@
 
 An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a validated ETL pipeline, statistical analysis, a box-office tier classifier, an **interactive dashboard**, and a containerised, tested workflow.
 
-> 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/). Toggle genres between *median gross* and *Bayesian rating*, compare top directors, and read the model KPIs. The dashboard is a single file, [`docs/index.html`](docs/index.html), so you can also open it locally in any browser.
+> 🖱️ **Try it:** open the [**interactive dashboard**](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/). Toggle genres between *median gross* and *Bayesian rating*, compare top directors, read the model KPIs, and switch between **light and dark mode**. The dashboard is a single file, [`docs/index.html`](docs/index.html), so you can also open it locally in any browser.
 
 **Explore this README** (click to expand):
 
@@ -21,7 +21,8 @@ An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a valid
 
 ```mermaid
 flowchart LR
-    D[📈 Interactive Dashboard] --> K[4 KPI cards<br/>titles · ROC-AUC · threshold · class rate]
+    D[📈 Interactive Dashboard] --> TH[☀️/🌙 Light / dark toggle]
+    D --> K[4 KPI cards<br/>titles · ROC-AUC · threshold · class rate]
     D --> G[Genre chart<br/>toggle gross ↔ Bayesian]
     D --> R[Top directors chart]
     D --> T[Genre ROI table]
@@ -245,6 +246,7 @@ flowchart LR
     H --> C1[Genre bar chart<br/>toggle: gross / Bayesian]
     H --> C2[Top-8 directors<br/>horizontal bars]
     H --> T[Genre ROI table]
+    H --> TH[Light / dark theme toggle]
 ```
 
 ```mermaid
@@ -252,7 +254,7 @@ flowchart TD
     subgraph KPI cards
         K1[Modeled titles: 831]
         K2[5-fold CV ROC-AUC: 0.7708]
-        K3[Top-quartile gross: ~$80.75M]
+        K3[Top-quartile gross: $80.75M]
         K4[Positive class rate: 0.2503]
     end
     subgraph Charts
@@ -264,6 +266,14 @@ flowchart TD
 ```bash
 python -m src.dashboard      # writes docs/index.html
 ```
+
+The theme follows the visitor's system setting on first load, then remembers their choice with the **☀️ Light / 🌙 Dark** toggle. Charts, axes and KPI text switch with it.
+
+<!-- Add screenshots once saved to docs/ (uncomment):
+| Dark mode | Light mode |
+|---|---|
+| ![Dark](docs/dashboard-dark.png) | ![Light](docs/dashboard-light.png) |
+-->
 
 > **Live demo:** [ashutoshtembhekar.github.io/imdb-box-office-intelligence](https://ashutoshtembhekar.github.io/imdb-box-office-intelligence/)
 >

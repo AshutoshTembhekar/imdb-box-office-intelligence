@@ -114,7 +114,7 @@ HTML_TEMPLATE = """<!DOCTYPE html>
     <div class="kpis">
       <div class="card"><div class="kpi-label">Modeled Titles</div><div class="kpi-val">__N_SAMPLES__</div></div>
       <div class="card"><div class="kpi-label">5-Fold CV ROC-AUC</div><div class="kpi-val">__ROC_AUC__</div></div>
-      <div class="card"><div class="kpi-label">Top-Quartile Gross ($)</div><div class="kpi-val">__THRESHOLD__</div></div>
+      <div class="card"><div class="kpi-label">Top-Quartile Gross</div><div class="kpi-val">__THRESHOLD__</div></div>
       <div class="card"><div class="kpi-label">Positive Class Rate</div><div class="kpi-val">__POS_RATE__</div></div>
     </div>
 
@@ -278,11 +278,17 @@ def build_dashboard_html(
     def _fmt(key: str) -> str:
         return html.escape(str(metrics.get(key, "N/A")))
 
+    def _fmt_usd(key: str) -> str:
+        value = metrics.get(key)
+        if isinstance(value, (int, float)):
+            return f"${value / 1_000_000:,.2f}M"
+        return "N/A"
+
     return (
         HTML_TEMPLATE.replace("__DATA_JSON__", data_json)
         .replace("__N_SAMPLES__", _fmt("n_samples"))
         .replace("__ROC_AUC__", _fmt("cv_roc_auc"))
-        .replace("__THRESHOLD__", _fmt("top_quartile_gross_threshold_usd"))
+        .replace("__THRESHOLD__", _fmt_usd("top_quartile_gross_threshold_usd"))
         .replace("__POS_RATE__", _fmt("positive_class_rate"))
     )
 
