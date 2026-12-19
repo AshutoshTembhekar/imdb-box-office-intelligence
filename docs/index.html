@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMDb Box Office &amp; Rating Dynamics — Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent2: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+    }
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    .sub { color: var(--muted); margin: 0 0 22px; font-size: 0.95rem; }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-val { font-size: 1.45rem; font-weight: 700; margin-top: 6px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+      gap: 18px;
+      margin-bottom: 22px;
+    }
+    .controls { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    button {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    button.active { border-color: var(--accent); color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>IMDb Box Office &amp; Rating Dynamics</h1>
+    <p class="sub">Interactive summary generated from pipeline outputs (Bayesian ROI, director benchmarks, and 5-fold CV baseline).</p>
+
+    <div class="kpis">
+      <div class="card"><div class="kpi-label">Modeled Titles</div><div class="kpi-val">831</div></div>
+      <div class="card"><div class="kpi-label">5-Fold CV ROC-AUC</div><div class="kpi-val">0.7708</div></div>
+      <div class="card"><div class="kpi-label">Top-Quartile Gross ($)</div><div class="kpi-val">80750893.5</div></div>
+      <div class="card"><div class="kpi-label">Positive Class Rate</div><div class="kpi-val">0.2503</div></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="controls">
+          <button id="btn-gross" class="active" type="button">Median Gross ($)</button>
+          <button id="btn-bayes" type="button">Bayesian Rating</button>
+        </div>
+        <canvas id="genreChart" height="220"></canvas>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:1rem;">Top Directors (Bayesian Rating)</h3>
+        <canvas id="directorChart" height="220"></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 10px;font-size:1rem;">Genre ROI Breakdown</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Primary Genre</th>
+            <th>Titles</th>
+            <th>Bayesian Rating</th>
+            <th>Median Gross (USD)</th>
+          </tr>
+        </thead>
+        <tbody id="genreTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const DATA = {"genres": [{"Primary_Genre": "Animation", "titles": 82, "avg_rating": 7.930487804878048, "avg_bayesian": 7.9558101553499005, "median_votes": 169246.0, "gross_coverage": 0.8170731707317073, "median_gross_usd": 75082668.0}, {"Primary_Genre": "Action", "titles": 172, "avg_rating": 7.949418604651163, "avg_bayesian": 7.957349633414705, "median_votes": 275497.0, "gross_coverage": 0.8197674418604651, "median_gross_usd": 66208183.0}, {"Primary_Genre": "Horror", "titles": 11, "avg_rating": 7.909090909090909, "avg_bayesian": 7.940156671235169, "median_votes": 362393.0, "gross_coverage": 0.9090909090909092, "median_gross_usd": 51500184.5}, {"Primary_Genre": "Biography", "titles": 88, "avg_rating": 7.9386363636363635, "avg_bayesian": 7.953314699484597, "median_votes": 188676.5, "gross_coverage": 0.8977272727272727, "median_gross_usd": 46836394.0}, {"Primary_Genre": "Adventure", "titles": 72, "avg_rating": 7.9375, "avg_bayesian": 7.951066275355247, "median_votes": 236060.5, "gross_coverage": 0.8472222222222222, "median_gross_usd": 44824144.0}, {"Primary_Genre": "Mystery", "titles": 12, "avg_rating": 7.975, "avg_bayesian": 8.004547421561316, "median_votes": 159514.0, "gross_coverage": 0.75, "median_gross_usd": 14378331.0}, {"Primary_Genre": "Comedy", "titles": 155, "avg_rating": 7.901290322580645, "avg_bayesian": 7.924424403397276, "median_votes": 88511.0, "gross_coverage": 0.8258064516129032, "median_gross_usd": 10728127.0}, {"Primary_Genre": "Crime", "titles": 107, "avg_rating": 8.016822429906542, "avg_bayesian": 8.019085021846548, "median_votes": 142107.0, "gross_coverage": 0.8691588785046729, "median_gross_usd": 10095170.0}, {"Primary_Genre": "Drama", "titles": 289, "avg_rating": 7.957439446366782, "avg_bayesian": 7.968649375173469, "median_votes": 86525.0, "gross_coverage": 0.8096885813148789, "median_gross_usd": 8274265.0}], "directors": [{"Director": "Christopher Nolan", "titles": 8, "avg_rating": 8.4625, "avg_bayesian": 8.44646059320365, "total_votes": 11578345, "median_gross_usd": 197612796.5}, {"Director": "Francis Ford Coppola", "titles": 5, "avg_rating": 8.4, "avg_bayesian": 8.394404435884963, "total_votes": 3815137, "median_gross_usd": 66666062.0}, {"Director": "Peter Jackson", "titles": 5, "avg_rating": 8.4, "avg_bayesian": 8.387434960358798, "total_votes": 6148579, "median_gross_usd": 315544750.0}, {"Director": "Sergio Leone", "titles": 6, "avg_rating": 8.266666666666667, "avg_bayesian": 8.255120492599941, "total_votes": 1763734, "median_gross_usd": 5710754.0}, {"Director": "Charles Chaplin", "titles": 6, "avg_rating": 8.333333333333334, "avg_bayesian": 8.225445380032427, "total_votes": 833442, "median_gross_usd": 288475.0}, {"Director": "Stanley Kubrick", "titles": 9, "avg_rating": 8.233333333333334, "avg_bayesian": 8.199000338668228, "total_votes": 3919254, "median_gross_usd": 37008687.0}, {"Director": "Martin Scorsese", "titles": 10, "avg_rating": 8.17, "avg_bayesian": 8.171020547823593, "total_votes": 6513530, "median_gross_usd": 35350437.0}, {"Director": "Quentin Tarantino", "titles": 8, "avg_rating": 8.175, "avg_bayesian": 8.169280269324211, "total_votes": 8123208, "median_gross_usd": 89013903.5}, {"Director": "Robert Zemeckis", "titles": 5, "avg_rating": 8.120000000000001, "avg_bayesian": 8.127042107829093, "total_votes": 4055464, "median_gross_usd": 210609762.0}, {"Director": "Sidney Lumet", "titles": 5, "avg_rating": 8.1, "avg_bayesian": 8.121010997756503, "total_votes": 1216445, "median_gross_usd": 39900000.0}, {"Director": "Akira Kurosawa", "titles": 10, "avg_rating": 8.22, "avg_bayesian": 8.113291061473337, "total_votes": 941599, "median_gross_usd": 182814.5}, {"Director": "Billy Wilder", "titles": 9, "avg_rating": 8.144444444444444, "avg_bayesian": 8.094027590271752, "total_votes": 1037903, "median_gross_usd": 8817500.0}], "metrics": {"n_samples": 831, "positive_class_rate": 0.2503, "top_quartile_gross_threshold_usd": 80750893.5, "cv_roc_auc": 0.7708, "classification_report": {"0": {"precision": 0.8536121673003803, "recall": 0.7207062600321027, "f1-score": 0.7815491731940818, "support": 623.0}, "1": {"precision": 0.42950819672131146, "recall": 0.6298076923076923, "f1-score": 0.5107212475633528, "support": 208.0}, "accuracy": 0.6979542719614922, "macro avg": {"precision": 0.6415601820108459, "recall": 0.6752569761698974, "f1-score": 0.6461352103787172, "support": 831.0}, "weighted avg": {"precision": 0.7474585862168107, "recall": 0.6979542719614922, "f1-score": 0.7137607152744769, "support": 831.0}}}};
+
+    const tbody = document.getElementById("genreTableBody");
+    for (const row of DATA.genres) {
+      const tr = document.createElement("tr");
+      const gross = row.median_gross_usd != null ? Number(row.median_gross_usd).toLocaleString() : "N/A";
+      const bayes = row.avg_bayesian != null ? Number(row.avg_bayesian).toFixed(3) : "N/A";
+      tr.innerHTML = `<td>${row.Primary_Genre ?? ""}</td><td>${row.titles ?? ""}</td><td>${bayes}</td><td>${gross}</td>`;
+      tbody.appendChild(tr);
+    }
+
+    const genreCtx = document.getElementById("genreChart");
+    let mode = "gross";
+    const genreChart = new Chart(genreCtx, {
+      type: "bar",
+      data: {
+        labels: DATA.genres.map(r => r.Primary_Genre),
+        datasets: [{
+          label: "Median Gross (USD)",
+          data: DATA.genres.map(r => Number(r.median_gross_usd || 0)),
+          backgroundColor: "#38bdf8",
+          borderRadius: 6
+        }]
+      },
+      options: { responsive: true, plugins: { legend: { display: false } } }
+    });
+
+    function setGenreMode(nextMode) {
+      mode = nextMode;
+      document.getElementById("btn-gross").classList.toggle("active", mode === "gross");
+      document.getElementById("btn-bayes").classList.toggle("active", mode === "bayes");
+      genreChart.data.datasets[0].label = mode === "gross" ? "Median Gross (USD)" : "Bayesian Rating";
+      genreChart.data.datasets[0].backgroundColor = mode === "gross" ? "#38bdf8" : "#f59e0b";
+      genreChart.data.datasets[0].data = DATA.genres.map(r =>
+        mode === "gross" ? Number(r.median_gross_usd || 0) : Number(r.avg_bayesian || 0)
+      );
+      genreChart.update();
+    }
+    document.getElementById("btn-gross").addEventListener("click", () => setGenreMode("gross"));
+    document.getElementById("btn-bayes").addEventListener("click", () => setGenreMode("bayes"));
+
+    new Chart(document.getElementById("directorChart"), {
+      type: "bar",
+      data: {
+        labels: DATA.directors.slice(0, 8).map(r => r.Director),
+        datasets: [{
+          label: "Bayesian Rating",
+          data: DATA.directors.slice(0, 8).map(r => Number(r.avg_bayesian || 0)),
+          backgroundColor: "#f59e0b",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        indexAxis: "y",
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: { x: { min: 7.0, max: 9.2 } }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,5 +1,4 @@
 # 🎬 IMDb Box-Office Intelligence
-> **About:** Reproducible ETL, Bayesian rating analytics, TF-IDF NLP, and 5-fold stratified CV box-office baseline on the IMDb Top 1000 dataset, containerized with Docker/Compose and checked by Ruff + Pytest CI.
 
 An end-to-end analytics project on the Kaggle **IMDb Top 1000** dataset: a validated ETL pipeline, statistical analysis, a box-office tier classifier, and a containerised, tested workflow.
 
@@ -22,6 +21,10 @@ mindmap
       Logistic regression
       TF-IDF + metadata
       5-fold stratified CV
+    Dashboard
+      Standalone HTML
+      Chart.js charts
+      KPI cards
     Engineering
       Docker
       docker-compose
@@ -44,6 +47,10 @@ flowchart LR
     D --> H[(director_roi.csv)]
     D --> I[/Hypothesis tests<br/>+ TF-IDF themes/]
     E --> J[(model_metrics.json)]
+    G --> K[dashboard.py]
+    H --> K
+    J --> K
+    K --> L[(docs/index.html)]
 
     style A fill:#fde68a,stroke:#b45309
     style C fill:#bbf7d0,stroke:#15803d
@@ -51,6 +58,7 @@ flowchart LR
     style G fill:#bbf7d0,stroke:#15803d
     style H fill:#bbf7d0,stroke:#15803d
     style J fill:#bbf7d0,stroke:#15803d
+    style L fill:#bfdbfe,stroke:#1d4ed8
 ```
 
 ---
@@ -164,6 +172,44 @@ This is a **baseline**: it uses only metadata and plot text, with out-of-fold sc
 
 ---
 
+## 📈 Interactive Dashboard (`src/dashboard.py`)
+
+A single self-contained HTML file (`docs/index.html`) built from the pipeline outputs. No server or build step: open it in a browser or host it on GitHub Pages.
+
+```mermaid
+flowchart LR
+    G[(genre_roi.csv)] --> D[dashboard.py<br/>embed data as JSON]
+    R[(director_roi.csv)] --> D
+    M[(model_metrics.json)] --> D
+    D --> H[(docs/index.html)]
+    H --> K[4 KPI cards]
+    H --> C1[Genre bar chart<br/>toggle: gross / Bayesian]
+    H --> C2[Top-8 directors<br/>horizontal bars]
+    H --> T[Genre ROI table]
+```
+
+```mermaid
+flowchart TD
+    subgraph KPI cards
+        K1[Modeled titles: 831]
+        K2[5-fold CV ROC-AUC: 0.7708]
+        K3[Top-quartile gross: ~$80.75M]
+        K4[Positive class rate: 0.2503]
+    end
+    subgraph Charts
+        C1[Genres: median gross ↔ Bayesian rating]
+        C2[Directors: Bayesian rating, axis 7.0 to 9.2]
+    end
+```
+
+```bash
+python -m src.dashboard      # writes docs/index.html
+```
+
+> The dashboard reads `outputs/`, so run the pipeline first. If `model_metrics.json` is missing, the KPI cards show `N/A`.
+
+---
+
 ## 🐳 Run It
 
 ```mermaid
@@ -191,6 +237,7 @@ pip install -r requirements.txt
 python -m src.etl
 python -m src.analytics
 python -m src.model
+python -m src.dashboard
 pytest -v
 ```
 
@@ -220,9 +267,11 @@ flowchart TD
     src --> s1[etl.py]
     src --> s2[analytics.py]
     src --> s3[model.py]
+    src --> s4[dashboard.py]
     root --> tests[tests/]
     tests --> t1[test_etl.py]
     root --> data[data/<br/>imdb_top_1000.csv]
+    root --> docs[docs/<br/>index.html]
     root --> out[outputs/<br/>parquet · csv · json]
     root --> f1[Dockerfile]
     root --> f2[docker-compose.yml]
@@ -238,6 +287,7 @@ flowchart LR
     Python --> pandas & numpy & scipy & scikit-learn
     pandas --> pyarrow
     Python --> pytest & ruff
+    Python --> Chart.js
     Python --> Docker
 ```
 
@@ -260,7 +310,7 @@ flowchart LR
     A[Today] --> B[Inflation-adjust gross]
     B --> C[Add budget data → true ROI]
     C --> D[Gradient boosting + SHAP]
-    D --> E[Streamlit dashboard]
+    D --> E[Host dashboard on GitHub Pages]
 ```
 
 ---
